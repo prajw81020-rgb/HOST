@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+_internal/venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Local app data (participant databases – recreate at runtime)
+_internal/Speech Therapy Database/
+
+# Build / binaries
+HOST.exe
+_internal/*.dll
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

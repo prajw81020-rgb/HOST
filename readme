@@ -1,0 +1,117 @@
+## HOST (Hierarchy Of Speech Targets)
+
+### Python versions
+
+- **Originally built with**: Python 3.9  
+- **Confirmed working with**: Python 3.11 (recommended)  
+- You do **not** need the original `_internal\venv` from the old machine; instead, use your own virtual environment in this folder.
+
+### Folder structure (high level)
+
+- **`HOST_2025/`**
+  - **`readme`**: This file – setup, run instructions, issues, versions.
+  - **`_internal/`**
+    - **`HOST.py`**: Main Tkinter application entry point.
+    - **`HOST_Bkp.py` / `HOSTv9`**: Backup / previous versions of the app script.
+    - **`HOST.spec`**: PyInstaller spec used to build an executable.
+    - **`venv/`**: Old bundled virtualenv from another machine (Python 3.9). **Not required** when using your own `.venv`.
+    - **`Speech Therapy Database/`**: Folder where the app creates/reads Excel database files.
+    - **`Word_img/` and other asset folders**: Image/sound assets used during sessions.
+
+### How to set up and run (Windows, recommended way)
+
+1. **Install Python**
+   - Install **Python 3.11+** from `python.org` and check “Add to PATH”.
+
+2. **Create a new virtual environment (once)**
+
+   ```powershell
+   cd "C:\Users\prajsrin\Desktop\Testenv\host\HOST_2025"
+   python -m venv .venv
+   ```
+
+3. **Activate the venv and install dependencies**
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org ^
+     openpyxl pillow pandas tkcalendar flask-babel
+   ```
+
+4. **Run the application**
+
+   ```powershell
+   cd "C:\Users\prajsrin\Desktop\Testenv\host\HOST_2025"
+   .\.venv\Scripts\Activate.ps1
+   python -I _internal\HOST.py
+   ```
+
+   The `-I` flag runs Python in isolated mode (ignores user-level `PYTHONPATH` etc.), which helps avoid conflicts with the old `_internal\venv`.
+
+### Issues encountered and how they were fixed
+
+- **1. Old virtualenv pointing to missing Python 3.9**
+  - **Symptom**:  
+    `No Python at 'C:\Users\Lab\AppData\Local\Programs\Python\Python39\python.exe'`
+  - **Cause**: `_internal\venv` was created on a different machine where Python lived at that path.
+  - **Fix**: Ignore `_internal\venv` and create a new `.venv` with your local Python:
+
+    ```powershell
+    cd "C:\Users\prajsrin\Desktop\Testenv\host\HOST_2025"
+    python -m venv .venv
+    ```
+
+- **2. pip SSL certificate errors when installing packages**
+  - **Symptom**:  
+    `SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed`
+  - **Fix**: Use `--trusted-host` flags when installing:
+
+    ```powershell
+    python -m pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org ^
+      openpyxl pillow pandas tkcalendar flask-babel
+    ```
+
+- **3. `Module use of python39.dll conflicts with this version of Python`**
+  - **Symptom**: Importing `tkinter` under Python 3.11 raised a conflict with `python39.dll`.
+  - **Cause**: Python 3.11 process still picking up binaries or paths from the old Python 3.9 setup (`_internal\venv` / environment).
+  - **Fix**:
+
+    ```powershell
+    # In a fresh shell, inside the project
+    cd "C:\Users\prajsrin\Desktop\Testenv\host\HOST_2025"
+    .\.venv\Scripts\Activate.ps1
+    Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+    python -I _internal\HOST.py
+    ```
+
+- **4. `Can't find a usable init.tcl` when trying Python 3.9**
+  - **Symptom**:  
+    `_tkinter.TclError: Can't find a usable init.tcl`
+  - **Cause**: The standalone Python 3.9 installation on this machine had a broken/missing Tcl/Tk.
+  - **Fix**: Stop using that broken 3.9 install and instead use the working Python 3.11 with a fresh `.venv` (as described above).
+
+- **5. Verifying that Tkinter is working in the venv**
+
+  ```powershell
+  python -I -c "import tkinter as tk; tk.Tk().destroy()"
+  ```
+
+  If that runs without error, Tkinter is correctly installed for this environment.
+
+### Versioning
+
+- **Project name**: `HOST_2025` (HOST – Hierarchy Of Speech Targets).  
+- **Recommended Python version**: 3.11.x (tested with 3.11.9).  
+- **Core runtime dependencies (as of this setup)**:
+  - `openpyxl 3.1.5`
+  - `pillow 12.1.1`
+  - `pandas 3.0.1`
+  - `tkcalendar 1.6.1`
+  - `flask-babel 4.0.0`
+  - plus their transitive dependencies (`numpy`, `babel`, `Flask`, etc.).
+
+For fully reproducible installs, you can create a `requirements.txt` with these versions pinned and run:
+
+```powershell
+python -m pip install -r requirements.txt
+```
